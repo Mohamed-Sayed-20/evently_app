@@ -314,14 +314,13 @@ class _LoginScreenState extends State<LoginScreen> {
       userCredential.user!.uid,
     );
 
-    if (user == null) {
       user = MyUser(
         id: userCredential.user!.uid,
         name: userCredential.user!.displayName ?? "",
         email: userCredential.user!.email ?? "",
       );
       await FirebaseUtils.addUserInFireStore(user);
-    }
+
     var userProvider = Provider.of<UserProvider>(context, listen: false);
     userProvider.updateUser(user);
     Navigator.of(context).pushReplacementNamed(AppRoutes.homeRouteName);

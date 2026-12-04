@@ -234,7 +234,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   CustomElevatedButton(
                     onPressed: () {
                       //todo:signUp with google
-                      signInWithGoogle();
+                      signUpWithGoogle();
                     },
                     backgroundColor: Theme.of(context).highlightColor,
                     verticalPadding: height * 0.02,
@@ -338,7 +338,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Future signInWithGoogle() async {
+  Future signUpWithGoogle() async {
     await GoogleSignIn.instance.initialize(
       serverClientId: "290655915641-n0sqpseeq3pljb6gjsql37jvlj3km0mn.apps.googleusercontent.com",
     );
