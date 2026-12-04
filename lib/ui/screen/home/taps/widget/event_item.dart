@@ -1,19 +1,31 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'dart:math';
 
+import 'package:evently_app/firebase_utils.dart';
+import 'package:evently_app/providers/user_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../../../../../core/utils/app_assets.dart';
 import '../../../../../core/utils/size_utils.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../../model/event.dart';
 import '../../../../../providers/app_theme_provider.dart';
 
 class EventItem extends StatelessWidget {
-  const EventItem({super.key});
+  Event event;
+
+  EventItem({super.key, required this.event});
+
+  late UserProvider userProvider;
 
   @override
   Widget build(BuildContext context) {
     var width = context.width;
     var height = context.height;
     var themeProvider = Provider.of<AppThemeProvider>(context);
+    userProvider = Provider.of<UserProvider>(context);
+    bool isFav = event.usersFav.contains(userProvider.user!.id);
+
 
     return Container(
       decoration: BoxDecoration(
@@ -22,8 +34,8 @@ class EventItem extends StatelessWidget {
         image: DecorationImage(
           image: AssetImage(
             themeProvider.isDarkMode()
-                ? AppAssets.birthdayDarkImage
-                : AppAssets.birthdayLightImage,
+                ? event.imageDark
+                : event.imageLight
           ),
           fit: BoxFit.cover,
         ),
@@ -51,7 +63,7 @@ class EventItem extends StatelessWidget {
               ),
             ),
             child: Text(
-              '21 Jan',
+              DateFormat("dd/MMM").format(event.eventDate),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -72,16 +84,23 @@ class EventItem extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  AppLocalizations.of(context)!.birthday,
-                  style: Theme.of(context).textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    event.title,
+                    style: Theme
+                        .of(context)
+                        .textTheme
+                        .bodySmall,
+                  ),
                 ),
+                Text(event.usersFav.length.toString()),
                 IconButton(
                   onPressed: () {
                     //todo: add to favorite
+                    favoriteEvents(event);
                   },
                   icon: Icon(
-                    Icons.favorite_outline_outlined,
+                    isFav ? Icons.favorite : Icons.favorite_outline_outlined,
                     color: Theme.of(context).primaryColor,
                     size: 25,
                   ),
@@ -92,5 +111,16 @@ class EventItem extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void favoriteEvents(Event event) async {
+    var collection = FirebaseUtils.getEventCollection();
+    String usersId = userProvider.user!.id;
+    if (event.usersFav.contains(usersId)) {
+      event.usersFav.remove(usersId);
+    } else {
+      event.usersFav.add(usersId);
+    }
+    await collection.doc(event.eventId).update(event.toMap());
   }
 }

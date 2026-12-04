@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_assets.dart';
@@ -233,6 +234,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   CustomElevatedButton(
                     onPressed: () {
                       //todo:signUp with google
+                      signInWithGoogle();
                     },
                     backgroundColor: Theme.of(context).highlightColor,
                     verticalPadding: height * 0.02,
@@ -334,5 +336,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
         );
       }
     }
+  }
+
+  Future signInWithGoogle() async {
+    await GoogleSignIn.instance.initialize(
+      serverClientId: "290655915641-n0sqpseeq3pljb6gjsql37jvlj3km0mn.apps.googleusercontent.com",
+    );
+    final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+        .authenticate();
+
+    final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+    final credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
+    );
+    final userCredential = await FirebaseAuth.instance.signInWithCredential(
+      credential,
+    );
+    var user = await FirebaseUtils.getUserFromFireStore(
+      userCredential.user!.uid,
+    );
+
+    user = MyUser(
+      id: userCredential.user!.uid,
+      name: userCredential.user!.displayName ?? "",
+      email: userCredential.user!.email ?? "",
+    );
+    await FirebaseUtils.addUserInFireStore(user);
+
+    var userProvider = Provider.of<UserProvider>(context, listen: false);
+    userProvider.updateUser(user);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.homeRouteName);
   }
 }

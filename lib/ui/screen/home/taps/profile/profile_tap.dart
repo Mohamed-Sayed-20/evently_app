@@ -1,5 +1,6 @@
 import 'package:evently_app/ui/screen/home/taps/profile/theme/theme_bottom_sheet.dart';
 import 'package:evently_app/ui/screen/home/taps/profile/widget/profile_item.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -76,8 +77,9 @@ class _ProfileTapState extends State<ProfileTap> {
           ProfileItem(
             text: AppLocalizations.of(context)!.logout,
             item: IconButton(
-              onPressed: () {
+              onPressed: () async {
                 //todo: logout
+                await FirebaseAuth.instance.signOut();
                 Navigator.of(context).pushNamedAndRemoveUntil(
                   AppRoutes.loginRouteName,
                   (route) => false,
