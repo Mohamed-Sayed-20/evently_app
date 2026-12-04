@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:evently_app/model/event.dart';
 
 import 'model/my_user.dart';
 
@@ -10,6 +11,19 @@ class FirebaseUtils {
           fromFirestore: (snapshot, options) =>
               MyUser.fromJson(snapshot.data()!),
           toFirestore: (user, options) => user.toJson(),
+        );
+  }
+
+  static CollectionReference<Event> getEventCollection() {
+    return FirebaseFirestore.instance
+        .collection(Event.collectionName)
+        .withConverter<Event>(
+          fromFirestore: (snapshot, options) {
+            return Event.fromJson(snapshot.data()!);
+          },
+          toFirestore: (value, options) {
+            return value.toMap();
+          },
         );
   }
 

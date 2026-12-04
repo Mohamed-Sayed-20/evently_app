@@ -33,7 +33,7 @@ class _HeaderSectionState extends State<HeaderSection> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             Text(
-              userProvider.user!.name,
+              userProvider.user?.name ?? "",
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

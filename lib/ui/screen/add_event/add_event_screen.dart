@@ -1,3 +1,6 @@
+import 'package:evently_app/firebase_utils.dart';
+import 'package:evently_app/model/event.dart';
+import 'package:evently_app/ui/common/widgets/dialog_utils.dart';
 import 'package:evently_app/ui/screen/add_event/widget/add_event_section.dart';
 import 'package:evently_app/ui/screen/add_event/widget/custom_date_time_widget.dart';
 import 'package:flutter/material.dart';
@@ -175,9 +178,33 @@ class _AddEventScreenState extends State<AddEventScreen> {
     );
   }
 
-  void addEvent() {
+  void addEvent() async {
     if (formKey.currentState?.validate() == true) {
       //todo: add event to database
+      Event event = Event(
+        title: title,
+        desc: description,
+        id: categoryEvent[selectedIndex].id,
+        imageDark: categoryEvent[selectedIndex].imageDark,
+        imageLight: categoryEvent[selectedIndex].imageLight,
+        eventName: categoryEvent[selectedIndex].getCategoriesName(
+          languageProvider.language,
+        ),
+        eventDate: selectedDate!,
+        eventTime: selectedTime!.format(context),
+      );
+      try {
+        DialogUtils.showLoading(
+            context: context, loadingMessage: 'add Event Loading ...');
+        var collection = FirebaseUtils.getEventCollection();
+        var doc = collection.doc();
+        event.eventId = doc.id;
+        await doc.set(event);
+      } catch (e) {
+        DialogUtils.showMessage(context: context, message: e.toString());
+      }
+      DialogUtils.hideLoading(context: context);
+      Navigator.pop(context);
     }
   }
 
