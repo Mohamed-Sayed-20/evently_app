@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
     var languageProvider = Provider.of<AppLanguageProvider>(context);
     var themeProvider = Provider.of<AppThemeProvider>(context);
     return MaterialApp(
-      initialRoute: AppRoutes.loginRouteName,
+      initialRoute: AppRoutes.pageOnBoardingRouteName,
       debugShowCheckedModeBanner: false,
       routes: {
         AppRoutes.pageOnBoardingRouteName: (context) => PageOnBoarding(),
